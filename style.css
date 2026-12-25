@@ -41,17 +41,19 @@
   --glass-shadow: var(--light, 0 1px 2px rgb(19 21 30 / .05), 0 12px 32px rgb(19 21 30 / .07))
     var(--dark, 0 12px 32px rgb(0 0 0 / .2));
 
-  --slab: var(--light, linear-gradient(135deg, rgb(255 255 255 / .6), rgb(99 105 209 / .12) 50%, rgb(255 255 255 / .3)))
-    var(--dark, linear-gradient(135deg, rgb(255 255 255 / .18), rgb(99 105 209 / .12) 50%, rgb(255 255 255 / .04)));
-  --slab-light: var(--light, linear-gradient(105deg, rgb(255 255 255 / 0) 26%, rgb(255 255 255 / .75) 42%, rgb(255 255 255 / 0) 58%))
-    var(--dark, linear-gradient(105deg, rgb(255 255 255 / 0) 26%, rgb(255 255 255 / .16) 42%, rgb(255 255 255 / 0) 58%));
-  --slab-edge: var(--light, linear-gradient(135deg, #fff, rgb(255 255 255 / .7) 40%, rgb(93 99 114 / .28) 70%, #fff))
-    var(--dark, linear-gradient(135deg, rgb(255 255 255 / .8), rgb(255 255 255 / .18) 40%, rgb(255 255 255 / .1) 70%, rgb(255 255 255 / .45)));
   --slab-shadow: var(--light, 0 24px 56px rgb(35 37 58 / .18)) var(--dark, 0 24px 48px rgb(0 0 0 / .4));
 
+  --screen: 100vh;
   --glow: max(50vw, 24vh);
   --top-fade: linear-gradient(transparent, rgb(0 0 0 / .16) 20px, rgb(0 0 0 / .5) 44px, rgb(0 0 0 / .84) 68px, #000 92px);
   --margin: max(24px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+/* On a phone the page also shows behind the toolbar, below 100lvh. */
+@media (max-width: 600px), (max-height: 500px) {
+  :root {
+    --screen: calc(100vh + 100px);
+  }
 }
 
 * {
@@ -65,6 +67,7 @@ html {
 }
 
 body {
+  min-height: 100vh;
   margin: 0;
   color: var(--text);
   font: 400 1.0625rem/1.5 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -73,15 +76,17 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* The app's three soft glows, held still behind the page. They fade out at the very top,
-   so the page runs into Safari's own bar, which is the plain page color. */
+/* The app's three soft glows, held still behind the page. They fade out at the very top, so the page runs
+   into Safari's own bar, which is the plain page color. Sticky, because Safari on iPhone cuts off anything
+   fixed where its toolbar begins. */
 body::before {
   content: "";
-  position: fixed;
+  display: block;
+  position: sticky;
   z-index: -1;
-  inset: 0 0 auto;
-  height: 100vh;
-  height: 100lvh;
+  top: 0;
+  height: var(--screen);
+  margin-bottom: calc(-1 * var(--screen));
   background:
     radial-gradient(circle calc(var(--glow) * 1.1) at 10% 8%, var(--indigo-glow), var(--indigo-clear)),
     radial-gradient(circle calc(var(--glow) * .9) at 95% 42%, var(--teal-glow), var(--teal-clear)),
@@ -161,8 +166,7 @@ a {
 
 .glass::after,
 .switch::after,
-.button::after,
-.slab::after {
+.button::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -280,19 +284,14 @@ a {
   perspective: 1100px;
 }
 
+/* The leaning glass is part of the picture: Safari draws CSS perspective flat while the theme pours out,
+   so the slab would snap upright and back. */
 .slab {
-  position: relative;
-  width: min(100%, 400px);
+  width: min(100%, 410px);
   margin: 0 auto;
-  padding: 14px;
-  border-radius: 40px;
-  background: var(--slab-light), var(--slab);
+  border-radius: 44px;
   box-shadow: var(--slab-shadow);
-  transform: rotateX(calc(6deg + var(--lean, 0deg))) rotateY(var(--turn, 0deg));
-}
-
-.slab::after {
-  background: var(--slab-edge);
+  transform: rotateX(var(--lean, 0deg)) rotateY(var(--turn, 0deg));
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -301,21 +300,8 @@ a {
   }
 }
 
-/* A second edge underneath gives the glass its thickness. */
-.slab::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border: 1px solid var(--light, rgb(255 255 255 / .9)) var(--dark, rgb(255 255 255 / .25));
-  border-radius: inherit;
-  background: var(--light, rgb(99 105 209 / .1)) var(--dark, rgb(255 255 255 / .08));
-  transform: translateY(6px);
-}
-
 .slab img {
   width: 100%;
-  border-radius: 26px;
 }
 
 .moment {
