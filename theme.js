@@ -99,7 +99,7 @@
     var transition = document.startViewTransition(function () {
       show();
       poured = pick;
-      return picturesReady();
+      return picturesReadySoon();
     });
 
     transition.ready.then(function () {
@@ -125,12 +125,15 @@
     return box.width > 0 && box.bottom > 0 && box.top < innerHeight;
   }
 
-  // Waits a moment for the new theme's pictures, so they change together with everything else.
   function picturesReady() {
-    var pictures = Array.from(document.images).filter(onScreen).map(function (picture) {
+    return Promise.all(Array.from(document.images).filter(onScreen).map(function (picture) {
       return picture.decode().catch(function () {});
-    });
-    return Promise.race([Promise.all(pictures), new Promise(function (done) { setTimeout(done, 400); })]);
+    }));
+  }
+
+  // Waits a moment for the new theme's pictures, so they change together with everything else.
+  function picturesReadySoon() {
+    return Promise.race([picturesReady(), new Promise(function (done) { setTimeout(done, 400); })]);
   }
 
   root.classList.add('js');
@@ -151,8 +154,10 @@
     label();
   });
 
-  // Once the page is there, fetch the other theme's pictures too.
+  // Once the pictures on screen are there, fetch the rest, so the other theme is ready before anyone asks for it.
   window.addEventListener('load', function () {
-    document.querySelectorAll('img[loading="lazy"]').forEach(function (picture) { picture.loading = 'eager'; });
+    picturesReady().then(function () {
+      document.querySelectorAll('img[loading="lazy"]').forEach(function (picture) { picture.loading = 'eager'; });
+    });
   });
 })();
