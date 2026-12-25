@@ -1,17 +1,506 @@
-:root { --bg: #F3F3F8; --card: #FFFFFF; --text: #13151E; --muted: #5D6372; --accent: #5A60C9; color-scheme: light dark; }
-@media (prefers-color-scheme: dark) { :root { --bg: #0C0E13; --card: #13151E; --text: #FFFFFF; --muted: #B5BBC8; --accent: #6369D1; } }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-main { max-width: 680px; margin: 0 auto; padding: 56px 20px 72px; }
-header { display: flex; align-items: center; gap: 14px; margin-bottom: 32px; }
-header img { width: 56px; height: 56px; border-radius: 13px; }
-header a { color: inherit; text-decoration: none; font-weight: 700; font-size: 22px; }
-h1 { font-size: 34px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 12px; text-wrap: balance; }
-h2 { font-size: 19px; margin: 32px 0 6px; }
-p, li { color: var(--muted); }
-p strong, li strong { color: var(--text); }
-a { color: var(--accent); }
-.card { background: var(--card); border-radius: 16px; padding: 4px 24px 20px; margin-top: 24px; }
-.lede { font-size: 20px; color: var(--text); text-wrap: pretty; }
-footer { margin-top: 48px; font-size: 14px; color: var(--muted); }
-footer a { color: inherit; margin-right: 16px; }
+/* One switch for every color: var(--light, X) gives X in the light theme and nothing in the dark one,
+   and var(--dark, X) does the opposite. The page follows the device until someone picks a theme. */
+:root {
+  color-scheme: light;
+  --light: initial;
+  --dark: ;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --light: ;
+    --dark: initial;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --light: ;
+  --dark: initial;
+}
+
+/* The app's own values. Only the light gray is a touch darker, to stay readable on the glows. */
+:root {
+  --page: var(--light, #f3f3f8) var(--dark, #0c0e13);
+  --text: var(--light, #13151e) var(--dark, #fff);
+  --quiet: var(--light, #545a69) var(--dark, #b5bbc8);
+  --accent: var(--light, #5a60c9) var(--dark, #6369d1);
+  --line: var(--light, rgb(93 99 114 / .2)) var(--dark, rgb(181 187 200 / .2));
+
+  --indigo-glow: var(--light, rgb(185 188 245 / .6)) var(--dark, rgb(58 63 158 / .55));
+  --indigo-clear: var(--light, rgb(185 188 245 / 0)) var(--dark, rgb(58 63 158 / 0));
+  --teal-glow: var(--light, rgb(181 227 230 / .6)) var(--dark, rgb(31 92 102 / .55));
+  --teal-clear: var(--light, rgb(181 227 230 / 0)) var(--dark, rgb(31 92 102 / 0));
+  --plum-glow: var(--light, rgb(239 195 221 / .6)) var(--dark, rgb(94 42 85 / .55));
+  --plum-clear: var(--light, rgb(239 195 221 / 0)) var(--dark, rgb(94 42 85 / 0));
+
+  --glass: var(--light, rgb(255 255 255 / .55)) var(--dark, rgb(255 255 255 / .05));
+  --glass-edge: var(--light, linear-gradient(135deg, #fff, rgb(255 255 255 / .5) 45%, rgb(93 99 114 / .16)))
+    var(--dark, linear-gradient(135deg, rgb(255 255 255 / .35), rgb(255 255 255 / .06)));
+  --glass-shadow: var(--light, 0 1px 2px rgb(19 21 30 / .05), 0 12px 32px rgb(19 21 30 / .07))
+    var(--dark, 0 12px 32px rgb(0 0 0 / .2));
+
+  --slab: var(--light, linear-gradient(135deg, rgb(255 255 255 / .6), rgb(99 105 209 / .12) 50%, rgb(255 255 255 / .3)))
+    var(--dark, linear-gradient(135deg, rgb(255 255 255 / .18), rgb(99 105 209 / .12) 50%, rgb(255 255 255 / .04)));
+  --slab-light: var(--light, linear-gradient(105deg, rgb(255 255 255 / 0) 26%, rgb(255 255 255 / .75) 42%, rgb(255 255 255 / 0) 58%))
+    var(--dark, linear-gradient(105deg, rgb(255 255 255 / 0) 26%, rgb(255 255 255 / .16) 42%, rgb(255 255 255 / 0) 58%));
+  --slab-edge: var(--light, linear-gradient(135deg, #fff, rgb(255 255 255 / .7) 40%, rgb(93 99 114 / .28) 70%, #fff))
+    var(--dark, linear-gradient(135deg, rgb(255 255 255 / .8), rgb(255 255 255 / .18) 40%, rgb(255 255 255 / .1) 70%, rgb(255 255 255 / .45)));
+  --slab-shadow: var(--light, 0 24px 56px rgb(35 37 58 / .18)) var(--dark, 0 24px 48px rgb(0 0 0 / .4));
+
+  --glow: max(50vw, 24vh);
+  --top-fade: linear-gradient(transparent, rgb(0 0 0 / .16) 20px, rgb(0 0 0 / .5) 44px, rgb(0 0 0 / .84) 68px, #000 92px);
+  --margin: max(24px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font: 400 1.0625rem/1.5 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* The app's three soft glows, held still behind the page. They fade out at the very top,
+   so the page runs into Safari's own bar, which is the plain page color. */
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
+  background:
+    radial-gradient(circle calc(var(--glow) * 1.1) at 10% 8%, var(--indigo-glow), var(--indigo-clear)),
+    radial-gradient(circle calc(var(--glow) * .9) at 95% 42%, var(--teal-glow), var(--teal-clear)),
+    radial-gradient(circle var(--glow) at 20% 88%, var(--plum-glow), var(--plum-clear));
+  -webkit-mask-image: var(--top-fade);
+  mask-image: var(--top-fade);
+  pointer-events: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.in-light { display: var(--light, block) var(--dark, none); }
+.in-dark { display: var(--light, none) var(--dark, block); }
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(min(2.625rem, 15.5vw), 1.55rem + 4.3vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -.028em;
+}
+
+h2 {
+  font-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.125rem);
+  line-height: 1.15;
+  letter-spacing: -.02em;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: from-font;
+  text-underline-offset: .2em;
+}
+
+@media (hover: hover) {
+  p a {
+    text-decoration-color: var(--quiet);
+  }
+
+  p a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+/* Glass: a pale fill with a thin bright edge. */
+.glass,
+.switch {
+  position: relative;
+  background: var(--glass);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass::after,
+.switch::after,
+.button::after,
+.slab::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--glass-edge);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* Header */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(16px, env(safe-area-inset-top)) var(--margin) 0;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  text-decoration: none;
+}
+
+.name img {
+  border-radius: 8px;
+}
+
+.switch {
+  display: none;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.js .switch {
+  display: grid;
+  place-items: center;
+}
+
+.switch:focus-visible {
+  border-radius: 50%;
+}
+
+.switch svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* The new theme pours out of the switch. theme.js draws the circle. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Home */
+.home {
+  max-width: calc(1080px + 2 * var(--margin));
+  margin: 0 auto;
+  padding: 0 var(--margin);
+}
+
+.lede {
+  color: var(--quiet);
+  font-size: clamp(1.1875rem, 1.1rem + .4vw, 1.375rem);
+  line-height: 1.45;
+}
+
+.home h1 + .lede {
+  margin-top: 20px;
+  text-wrap: balance;
+}
+
+.badge {
+  display: block;
+  width: 168px;
+  margin-top: 28px;
+}
+
+.button::after {
+  background: linear-gradient(135deg, rgb(255 255 255 / .35), rgb(255 255 255 / .06));
+}
+
+.fine {
+  margin-top: 14px;
+  color: var(--quiet);
+  font-size: .9375rem;
+}
+
+.first {
+  padding-top: 24px;
+}
+
+.stage {
+  margin-top: 48px;
+  perspective: 1100px;
+}
+
+.slab {
+  position: relative;
+  width: min(100%, 400px);
+  margin: 0 auto;
+  padding: 14px;
+  border-radius: 40px;
+  background: var(--slab-light), var(--slab);
+  box-shadow: var(--slab-shadow);
+  transform: rotateX(calc(6deg + var(--lean, 0deg))) rotateY(var(--turn, 0deg));
+}
+
+.slab::after {
+  background: var(--slab-edge);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .slab {
+    transition: transform .5s cubic-bezier(.2, .7, .3, 1);
+  }
+}
+
+/* A second edge underneath gives the glass its thickness. */
+.slab::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 1px solid var(--light, rgb(255 255 255 / .9)) var(--dark, rgb(255 255 255 / .25));
+  border-radius: inherit;
+  background: var(--light, rgb(99 105 209 / .1)) var(--dark, rgb(255 255 255 / .08));
+  transform: translateY(6px);
+}
+
+.slab img {
+  width: 100%;
+  border-radius: 26px;
+}
+
+.moment {
+  margin-top: 88px;
+}
+
+.moment p,
+.private p {
+  margin-top: 12px;
+  color: var(--quiet);
+  font-size: 1.1875rem;
+  line-height: 1.45;
+}
+
+.moment .glass {
+  margin-top: 28px;
+  padding: 10px;
+  border-radius: 36px;
+}
+
+.moment .glass img {
+  width: 100%;
+  border-radius: 26px;
+}
+
+.private {
+  margin-top: 96px;
+  padding: 32px 28px;
+  border-radius: 34px;
+}
+
+.again {
+  margin-top: 96px;
+  text-align: center;
+}
+
+.button {
+  position: relative;
+  display: inline-block;
+  padding: 15px clamp(16px, 6vw, 26px);
+  border-radius: 15px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: color-mix(in srgb, var(--accent), #000 10%);
+  }
+}
+
+@media (min-width: 720px) {
+  :root {
+    --glow: max(42vw, 32vh);
+  }
+
+  .first,
+  .moment {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, clamp(300px, 42vw, 440px));
+    align-items: center;
+    gap: clamp(40px, 7vw, 96px);
+  }
+
+  .first {
+    min-height: min(100vh - 60px, 860px);
+    padding-block: 32px;
+  }
+
+  .stage,
+  .moment .glass {
+    margin-top: 0;
+  }
+
+  .moment {
+    margin-top: clamp(96px, 11vw, 144px);
+  }
+
+  .private {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, clamp(300px, 42vw, 440px));
+    align-items: baseline;
+    gap: clamp(40px, 7vw, 96px);
+    margin-top: clamp(112px, 12vw, 160px);
+    padding: 48px;
+  }
+
+  .private p {
+    margin-top: 0;
+  }
+
+  .again {
+    margin-top: clamp(112px, 12vw, 160px);
+  }
+}
+
+/* Privacy and support */
+.words {
+  max-width: calc(680px + 2 * var(--margin));
+  margin: 0 auto;
+  padding: clamp(32px, 6vw, 72px) var(--margin) 0;
+}
+
+.words h1 {
+  font-size: clamp(min(2.5rem, 15.5vw), 1.9rem + 2.4vw, 3.5rem);
+}
+
+.words h1 + p {
+  margin-top: 16px;
+}
+
+.words h2 {
+  margin-top: 40px;
+  font-size: 1.3125rem;
+  letter-spacing: -.012em;
+}
+
+.words p {
+  margin-top: 16px;
+  line-height: 1.6;
+}
+
+.words h2 + p {
+  margin-top: 8px;
+}
+
+.words .date {
+  color: var(--quiet);
+}
+
+.answers {
+  margin-top: 36px;
+  padding: 4px 24px;
+  border-radius: 28px;
+}
+
+.answers h2 {
+  margin-top: 0;
+  padding-top: 24px;
+}
+
+.answers p {
+  padding-bottom: 24px;
+  color: var(--quiet);
+}
+
+.answers p:not(:last-child) {
+  border-bottom: 1px solid var(--line);
+}
+
+/* Footer */
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 28px;
+  margin-top: clamp(72px, 9vw, 112px);
+  padding: 0 var(--margin) max(32px, env(safe-area-inset-bottom));
+  color: var(--quiet);
+  font-size: .9375rem;
+}
+
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration-line: none;
+}
+
+.legal {
+  flex: 0 0 100%;
+  margin-top: 12px;
+  padding-inline: max(0px, 50% - 22rem);
+  font-size: .8125rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (hover: hover) {
+  footer a:hover {
+    color: var(--text);
+    text-decoration-line: underline;
+  }
+}
